@@ -1,0 +1,34 @@
+name: HIL CANcaseXL CI Pipeline
+
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+
+jobs:
+  hil-can-test:
+    runs-on: unbunti-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+
+      - name: Run automated HIL CAN tests
+        run: pytest -v test_can_hil.py --junitxml=hil_report.xml --html=hil_report.html --self-contained-html
+
+
+      - name: Upload HIL test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hil-test-reports
+          path: |
+            hil_report.xml
+            hil_report.html
